@@ -1,0 +1,82 @@
+{% block content %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Takoy Blog - Asosiy Sahifa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-text {
+            background: linear-gradient(90deg, #3b82f6, #f472b6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-green-50 to-pink-50 min-h-screen">
+    <header class="bg-gradient-to-r from-blue-600 to-green-500 text-white py-6 shadow-2xl sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center px-4">
+            <h1 class="text-4xl font-extrabold tracking-wider gradient-text">Takoy Blog</h1>
+            <nav class="space-x-6">
+                <a href="{% url 'index' %}" class="hover:text-pink-200 transition-colors duration-300 font-semibold text-lg">Asosiy</a>
+                <a href="{% url 'register' %}" class="hover:text-pink-200 transition-colors duration-300 font-semibold text-lg">Registratsiya</a>
+                <a href="{% url 'login' %}" class="hover:text-pink-200 transition-colors duration-300 font-semibold text-lg">Login</a>
+                <a href="{% url 'add_post' %}" class="hover:text-pink-200 transition-colors duration-300 font-semibold text-lg">Post Qo‘shish</a>
+                <a href="{% url 'filter_author' %}" class="hover:text-pink-200 transition-colors duration-300 font-semibold text-lg">Muallif Filteri</a>
+            </nav>
+        </div>
+    </header>
+
+
+
+    <main class="container mx-auto py-12 px-4">
+
+        {% for post in posts %}
+        <article class="bg-white rounded-3xl p-8 mb-10 shadow-2xl hover:shadow-3xl transition-shadow duration-500">
+
+            {% if post.img %}
+            <img src="{{ post.img.url }}" alt="{{ post.title }}" class="w-full h-72 object-cover rounded-xl mb-6 transform hover:scale-105 transition-transform duration-500">
+            {% endif %}
+
+            <h2 class="text-3xl font-bold text-gray-800 mb-3">{{ post.title }}</h2>
+            <div class="text-sm text-gray-500 mb-4">
+                {{ post.created_at|date:"d-M, Y H:i" }} | Muallif: {{ post.author.username }}
+            </div>
+            <p class="text-gray-700 mb-6 text-lg">{{ post.content }}</p>
+
+            <div class="border-t border-gray-200 pt-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Kommentariyalar</h3>
+
+                <div class="comments-list">
+                    {% for comment in post.comments.all %}
+                    <div class="bg-gray-50 p-4 rounded-xl mb-4 shadow-sm">
+                        <p class="text-gray-700">
+                            <strong>{{ comment.author.username }}:</strong> {{ comment.text }}
+                            <span class="text-xs text-gray-400">({{ comment.created_at|date:"H:i" }})</span>
+                        </p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <form action="{% url 'add_comment' post.id %}" method="POST" class="space-y-4 mt-6">
+                    {% csrf_token %}
+                    <textarea name="comment_text" rows="3" placeholder="Kommentariya yozing..." required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+                    <button type="submit" class="bg-gradient-to-r from-blue-600 to-green-500 text-white py-2 px-6 rounded-lg hover:from-blue-700 hover:to-green-600 transition-all duration-300">Yuborish</button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+
+    </main>
+
+    <footer class="bg-gradient-to-r from-blue-600 to-green-500 text-white py-6">
+        <div class="container mx-auto text-center">
+            <p class="text-lg">© 2025 Takoy Blog. Barcha huquqlar himoyalangan.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
+{% endblock %}
